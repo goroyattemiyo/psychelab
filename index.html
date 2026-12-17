@@ -1256,6 +1256,16 @@ renderResultView=function(){
                   <p class="text-xs leading-relaxed" style="color:#968ca0">${V2_DISCLAIMER} <button onclick="navigateTo('about')" class="underline">出典・方法について</button></p>
                 </div>
               </article>
+              <div class="mt-8">
+                <h3 class="font-bold mb-3" style="color:#4b3b69">次に気になるチェック</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  ${QUIZZES.filter(q=>q.id!==r.quizId).sort((a,b)=>(b.category===r.category)-(a.category===r.category)).slice(0,3).map(q=>`
+                    <button onclick="startQuiz('${q.id}')" class="text-left bg-white border rounded-2xl p-4 shadow-sm" style="border-color:#e8e1ed">
+                      <span class="block font-bold text-sm leading-relaxed" style="color:#493a65">${q.title}</span>
+                      <span class="block text-xs mt-2" style="color:#968ca0">${q.questions.length}問・${q.duration}</span>
+                    </button>`).join('')}
+                </div>
+              </div>
               <div class="print-hide grid grid-cols-2 gap-3 mt-5">
                 <button onclick="v3ShareCard()" class="p-3 rounded-xl font-bold text-white" style="background:#655083">結果カードをシェア</button>
                 <button onclick="v3SaveCard()" class="p-3 rounded-xl font-bold border" style="border-color:#d9d1e2;color:#493b65;background:#fff">カード画像を保存</button>
