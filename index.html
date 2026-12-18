@@ -1031,7 +1031,7 @@ finishQuiz=function(){
  const quiz=QUIZZES.find(q=>q.id===currentState.activeQuizId);let r;
  try{r=v2Generate(quiz.id,currentState.answers)}catch(e){showToast(e.message,'error');return;}
  const d=new Date(),date=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
- const entry={quizId:quiz.id,category:quiz.category,title:quiz.title,score:r.score,label:r.label,desc:r.desc,advice:'気になる回答を一つ選び、日常の具体的な場面で振り返ってみましょう。',date,scoringVersion:'v2',answers:[...currentState.answers]};
+ const entry={quizId:quiz.id,category:quiz.category,title:quiz.title,score:r.score,label:r.label,desc:r.desc,advice:((quiz.results||[]).find(x=>r.score<=x.max)||{}).advice||'気になる回答を一つ選び、日常の具体的な場面で振り返ってみましょう。',date,scoringVersion:'v2',answers:[...currentState.answers]};
  currentState.lastResult=entry;saveToHistory(entry);currentState.view='result';window.scrollTo({top:0});renderView();
 };
 function v2Escape(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
