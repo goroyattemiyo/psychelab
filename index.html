@@ -1031,7 +1031,7 @@ finishQuiz=function(){
  const quiz=QUIZZES.find(q=>q.id===currentState.activeQuizId);let r;
  try{r=v2Generate(quiz.id,currentState.answers)}catch(e){showToast(e.message,'error');return;}
  const d=new Date(),date=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
- const entry={quizId:quiz.id,category:quiz.category,title:quiz.title,score:r.score,label:r.label,desc:r.desc,advice:((quiz.results||[]).find(x=>r.score<=x.max)||{}).advice||'気になる回答を一つ選び、日常の具体的な場面で振り返ってみましょう。',date,scoringVersion:'v2',answers:[...currentState.answers]};
+ const entry={quizId:quiz.id,category:quiz.category,title:quiz.title,score:r.score,label:r.label,desc:r.desc,advice:r.advice||((quiz.results||[]).find(x=>r.score<=x.max)||{}).advice||'気になる回答を一つ選び、日常の具体的な場面で振り返ってみましょう。',date,scoringVersion:'v2',answers:[...currentState.answers]};
  currentState.lastResult=entry;saveToHistory(entry);currentState.view='result';window.scrollTo({top:0});renderView();
 };
 function v2Escape(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1084,6 +1084,7 @@ renderResultView=function(){
             defense:['つらさから、目をそらして守る人','平気なふりで、心を隠す人','理由づけで、痛みを和らげる人','気持ちをそのまま、受け止められる人'],
             approval:['評価を糧に、前に進む人','誰かの反応で、心が揺れる人','批判が、自分の価値に響く人','自分の物差しで、歩いていける人']
         };
+        const V3_HINTS = {"frenemy": ["比べる気持ちが湧いたら、「私もああなりたいんだな」と自分の望みに翻訳してみましょう。相手の成功は、あなたの可能性の地図にもなります。", "距離を置きたくなったら、まず疲れていないか確認を。余裕が戻ると、相手の成功も素直に見られることがあります。", "言えない不満は、小さく言葉にすると角が取れます。「実は少し気になっていて」と一言添える練習を。", "比べずに喜べるのは強みです。逆に比べられて傷つく場面では、適度な境界線も大切に。"], "passive_aggressive": ["ほのめかす前に、「私はこう感じた」と主語を自分にして伝えてみましょう。短い一文で十分です。", "距離を置くのは心を守る方法です。ただ、戻るタイミングを自分で決めておくと関係が切れにくくなります。", "言えないことと離れたいことが重なったら、まず安全な相手に小さく本音を出す練習から。", "まっすぐ伝えられるのは強みです。相手が受け取りやすい言い方を添えると、さらに風通しが良くなります。"], "energy_vampire": ["安心がほしいときは、「聞いてほしいだけ」と先に伝えると、相手も構えずに聞けます。", "話す前に要点を一つに絞ると、伝わりやすくなり、聞く側の負担も減ります。", "求める気持ちと語りたい気持ちが重なったら、時間を区切る約束を。10分話して、10分聞く、でも十分です。", "自分で整えられるのは強みです。疲れたときは無理に聞き役にならず、休む選択も大切に。"], "chameleon": ["場に合わせたあと、一人で「本当はどうしたかった？」と聞く時間を。自分の希望を後からでも拾えます。", "気遣いのあとの疲れはサインです。予定を詰めすぎず、回復の時間を先に確保しましょう。", "本音は全部出さなくて大丈夫。信頼できる人に、小さな好みから伝えてみてください。", "自分らしくいられるのは強みです。その姿勢が、周りの人の安心にもつながります。"], "imposter": ["成果が出たら、「運」だけでなく自分の行動を一つ書き出してみましょう。事実が自信の材料になります。", "期待が重いときは、求められている水準を言葉で確認を。想像より低いことがよくあります。", "不安と過小評価が重なったら、過去の実績リストを見返す習慣を。記録は気持ちより正直です。", "自分の力を認められるのは強みです。その物差しを、周りの人の評価にも使ってあげてください。"], "black_white": ["白か黒かで切りたくなったら、「今は灰色で置いておく」選択肢を一つ増やしてみましょう。", "曖昧さが落ち着かないときは、決める期限だけ決めて、それ以外は保留に。", "一つの失敗が全体に広がったら、「今日のこの場面だけ」と範囲を区切って見直しましょう。", "灰色を楽しめるのは強みです。その柔らかさが、周りの人の救いにもなります。"], "persona": ["仮面を着替えるのは社会性です。素の自分に戻れる場所と時間を、意識して持ちましょう。", "見せる自分と本当の自分の差が気になったら、信頼できる人に小さな弱音から。", "演じる疲れが溜まったら、予定を一つ減らす勇気を。休むことも役割のうちです。", "一つの自分でいられるのは強みです。場に合わせる柔らかさも、少しだけ残しておくと楽になります。"], "defense": ["目をそらしたくなったら、まず「今は守りたいんだな」と認めるだけでも十分です。", "平気なふりのあと、一人で気持ちを書き出す時間を。出す場所があると溜まりにくくなります。", "理由づけで和らげるのは知恵です。落ち着いたら、気持ちそのものにも目を向けてみましょう。", "気持ちを受け止められるのは強みです。つらいときは人に頼ることも、同じくらい大切です。"], "approval": ["評価を糧にできるのは推進力です。反応が薄い日は、自分の基準で「よくやった」を一つ決めましょう。", "反応で揺れたら、投稿や発信の目的を思い出して。届けたい相手は、数字の向こうにいます。", "批判が響いたら、内容への指摘と自分の価値を分けて受け取る練習を。", "自分の物差しで歩けるのは強みです。ときどき他者の視点を借りると、物差しがさらに磨かれます。"]};
         // エナジーバンパイアのタイプ2は高スコア時に肯定的すぎるため改称
         if (V2.energy_vampire) { V2.energy_vampire.types[2] = {label:'支援・会話複合型', text:'安心を求める気持ちと、自分の話が中心になる傾向が重なっています。相談の前に要点を一つに絞ると、相手にも伝わりやすくなります。'}; }
 
@@ -1121,7 +1122,7 @@ renderResultView=function(){
                 details.push('質問'+(x.i+1)+'「'+q+'」には'+(x.v===5?'強く当てはまる方向':'当てはまらない方向')+'の回答でした。');
             }
             return {score:r.score, label:t.label, poetic:(V3_POETIC[id]||[])[type]||t.label,
-                    axisScores, desc:[intro,t.text,details.join('')].filter(Boolean).join('\n\n')};
+                    axisScores, advice:(V3_HINTS[id]||[])[type]||'', desc:[intro,t.text,details.join('')].filter(Boolean).join('\n\n')};
         };
 
         finishQuiz = function() {
